@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kavi's Kitchen — Billing</title>
+<meta name="description" content="Kavi's Kitchen billing software: fast POS billing, UPI QR, cash approval, owner admin panel. Developed by Thulasidhas.">
+<meta name="theme-color" content="#e85d04">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<!-- LOGIN -->
+<section id="loginView" class="login-view" hidden>
+  <div class="login-card">
+    <div class="logo-plate" aria-hidden="true"><span>🍗</span></div>
+    <h1>Kavi's <em>Kitchen</em></h1>
+    <p class="tagline">Billing Software — sapadu ready, bill-um ready!</p>
+    <p id="loginModeNote" class="mode-note"></p>
+    <button id="googleLoginBtn" class="btn btn-google" type="button">
+      <span class="g-mark" aria-hidden="true">G</span> Login with Google (Shop Owner)
+    </button>
+    <button id="localModeBtn" class="btn btn-ghost" type="button">Use Local Mode (this device only)</button>
+    <p class="login-foot">Developed by <strong>Thulasidhas</strong></p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="appView" hidden>
+  <header class="glass-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">K</div>
+      <div>
+        <strong id="shopNameLabel">Kavi's Kitchen</strong>
+        <small>Billing Software</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="modeBadge" class="mode-badge">Local Mode</span>
+      <span id="userLabel" class="user-label"></span>
+      <button id="logoutBtn" class="btn btn-small btn-ghost" type="button" hidden>Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Main">
+    <button class="tab active" data-view="billing" role="tab" type="button">🧾 Billing</button>
+    <button class="tab" data-view="bills" role="tab" type="button">📋 Bills <span id="pendingCount" class="pill" hidden>0</span></button>
+    <button class="tab" data-view="admin" role="tab" type="button">👑 Admin</button>
+    <button class="tab" data-view="reports" role="tab" type="button">📊 Reports</button>
+  </nav>
+
+  <main>
+    <!-- BILLING -->
+    <section id="view-billing" class="view">
+      <div class="billing-layout">
+        <div class="menu-pane">
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="Search dish… (biryani, rice, lime)" aria-label="Search products">
+          </div>
+          <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="Categories"></div>
+          <div id="productGrid" class="product-grid"></div>
+          <p id="noProducts" class="empty-note" hidden>No dish found. Admin-la product add pannunga.</p>
+        </div>
+
+        <aside class="cart-pane" aria-label="Current bill">
+          <div class="cart-head">
+            <h2>Current Bill</h2>
+            <span id="billNoPreview" class="bill-no"></span>
+          </div>
+          <div class="customer-row">
+            <input id="customerName" type="text" placeholder="Customer name (optional)" aria-label="Customer name">
+            <input id="customerPhone" type="tel" inputmode="tel" placeholder="Phone (optional)" aria-label="Customer phone">
+          </div>
+          <div id="cartItems" class="cart-items"></div>
+          <p id="cartEmpty" class="empty-note">Dish tap panna bill-la add aagum 👆</p>
+          <div class="totals">
+            <div><span>Subtotal</span><strong id="tSubtotal">₹0</strong></div>
+            <div class="discount-row">
+              <label for="discountInput">Discount %</label>
+              <input id="discountInput" type="number" min="0" max="100" step="1" value="0">
+              <strong id="tDiscount">−₹0</strong>
+            </div>
+            <div><span id="gstLabel">GST</span><strong id="tGst">₹0</strong></div>
+            <div class="grand"><span>TOTAL</span><strong id="tTotal">₹0</strong></div>
+          </div>
+          <div class="pay-actions">
+            <button id="payUpiBtn" class="btn btn-primary" type="button">📱 UPI QR</button>
+            <button id="payCashBtn" class="btn btn-cash" type="button">💵 Cash</button>
+          </div>
+          <div class="cart-actions">
+            <button id="holdBtn" class="btn btn-small btn-ghost" type="button">⏸ Hold Bill</button>
+            <button id="clearBtn" class="btn btn-small btn-ghost" type="button">✕ Clear</button>
+          </div>
+          <div id="heldWrap" hidden>
+            <h3>Held Bills</h3>
+            <div id="heldList"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- BILLS -->
+    <section id="view-bills" class="view" hidden>
+      <div class="panel">
+        <h2>Bill History</h2>
+        <div class="filter-row">
+          <input id="billSearch" type="search" placeholder="Bill no / customer / phone" aria-label="Search bills">
+          <input id="billDate" type="date" aria-label="Filter by date">
+          <select id="billStatusFilter" aria-label="Filter by status">
+            <option value="">All status</option>
+            <option value="pending">Pending approval</option>
+            <option value="approved">Approved</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div id="billList" class="bill-list"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view" hidden>
+      <div id="adminGate" class="panel gate" hidden>
+        <h2>👑 Owner Admin</h2>
+        <p>Admin PIN podunga (default PIN SETUP.md-la irukku, apram change pannidunga).</p>
+        <div class="gate-row">
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Admin PIN" aria-label="Admin PIN">
+          <button id="adminUnlockBtn" class="btn btn-primary" type="button">Unlock</button>
+        </div>
+      </div>
+
+      <div id="adminContent" hidden>
+        <div class="panel">
+          <h2>⚙️ Shop Settings</h2>
+          <form id="settingsForm" class="form-grid">
+            <label>Shop name<input name="shopName" type="text" required></label>
+            <label>UPI ID (QR payment-ku)<input name="upiId" type="text" placeholder="yourshop@okhdfcbank"></label>
+            <label>GST %<input name="gstPct" type="number" min="0" step="0.5"></label>
+            <label>Phone<input name="phone" type="tel"></label>
+            <label>Address<input name="address" type="text"></label>
+            <label>Admin PIN (local mode)<input name="adminPin" type="text" inputmode="numeric"></label>
+            <button class="btn btn-primary" type="submit">Save Settings</button>
+          </form>
+          <p class="hint">UPI ID set panna, ovvoru bill-kum amount oda QR automatic-a varum.</p>
+        </div>
+
+        <div class="panel">
+          <h2>🍽️ Products</h2>
+          <form id="productForm" class="form-grid">
+            <input type="hidden" name="id">
+            <label>Dish name<input name="name" type="text" required placeholder="Chicken Biryani"></label>
+            <label>Price ₹<input name="price" type="number" min="0" step="1" required></label>
+            <label>Category
+              <select name="category"></select>
+            </label>
+            <label>Grams<input name="grams" type="number" min="0" step="10" value="350"></label>
+            <label class="check"><input name="veg" type="checkbox"> Veg</label>
+            <label class="check"><input name="available" type="checkbox" checked> Available</label>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="productSaveBtn">Add Product</button>
+              <button class="btn btn-ghost" type="button" id="productCancelBtn" hidden>Cancel edit</button>
+            </div>
+          </form>
+          <div id="adminProductList" class="admin-product-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="view-reports" class="view" hidden>
+      <div class="panel">
+        <h2>📊 Today's Sales</h2>
+        <div class="report-cards">
+          <div class="report-card"><small>Total Sales</small><strong id="rTotal">₹0</strong></div>
+          <div class="report-card"><small>Bills</small><strong id="rCount">0</strong></div>
+          <div class="report-card"><small>💵 Cash</small><strong id="rCash">₹0</strong></div>
+          <div class="report-card"><small>📱 UPI</small><strong id="rUpi">₹0</strong></div>
+        </div>
+        <h3>Top Items Today</h3>
+        <ol id="rTopItems" class="top-items"></ol>
+        <button id="exportCsvBtn" class="btn btn-primary" type="button">⬇ Export All Bills (CSV)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span id="footerShop">Kavi's Kitchen</span> • Billing Software • Developed by <strong>Thulasidhas</strong>
+  </footer>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="payModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="modal-card">
+    <h2 id="payTitle">Payment</h2>
+    <p id="payBillLine" class="pay-bill-line"></p>
+    <div id="qrWrap" class="qr-wrap" hidden>
+      <div id="qrBox" class="qr-box" aria-label="UPI QR code"></div>
+      <p class="qr-amount" id="qrAmount"></p>
+      <p class="hint">Customer QR scan panni pay panna sollunga. Payment vandha apram approve pannunga.</p>
+      <details><summary>UPI link</summary><code id="upiStringText"></code></details>
+    </div>
+    <div id="cashWrap" hidden>
+      <label class="cash-label">Cash received ₹
+        <input id="cashReceived" type="number" min="0" step="1" inputmode="numeric">
+      </label>
+      <div class="cash-quick">
+        <button type="button" data-cash="100">₹100</button>
+        <button type="button" data-cash="200">₹200</button>
+        <button type="button" data-cash="500">₹500</button>
+        <button type="button" data-cash="exact">Exact</button>
+      </div>
+      <p id="cashBalanceLine" class="balance-line"></p>
+    </div>
+    <div class="modal-actions">
+      <button id="approvePayBtn" class="btn btn-primary" type="button">✓ Payment Received — Approve</button>
+      <button id="pendingPayBtn" class="btn btn-ghost" type="button">Save as Pending</button>
+      <button id="cancelPayBtn" class="btn btn-ghost" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div id="receiptModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Receipt">
+  <div class="modal-card">
+    <div id="receiptBody"></div>
+    <div class="modal-actions">
+      <button id="printReceiptBtn" class="btn btn-primary" type="button">🖨 Print Bill</button>
+      <button id="closeReceiptBtn" class="btn btn-ghost" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
